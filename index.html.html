@@ -1,0 +1,404 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>كريسبر كاس9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one stage card (SVG) over a large caption and a 7-step slider.
+   Dark navy ground, single look on purpose. White = DNA, red = guide RNA, blue = Cas9. */
+:root {
+  color-scheme: dark;
+  --bg: #0A1226;
+  --panel: #0F1A36;
+  --ink: #F4F7FF;
+  --muted: #9FB0D6;
+  --red: #FF4B5C;
+  --blue: #3D86FF;
+  --soft: #9CC8FF;
+  --line: rgba(255, 255, 255, .16);
+  --font: 'Readex Pro', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font); }
+.app {
+  direction: rtl;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-block: 20px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 16px;
+}
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: clamp(24px, 3.6vw, 34px); font-weight: 700; letter-spacing: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; background: var(--panel); }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.dot.w { background: #fff; } .dot.r { background: var(--red); } .dot.b { background: var(--blue); }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 6px; min-width: 0; }
+.stage svg { display: block; width: 100%; height: auto; }
+
+.info { display: grid; gap: 8px; min-width: 0; }
+.kicker { color: var(--muted); font-size: 16px; }
+h2 { margin: 0; font-size: clamp(26px, 4.2vw, 40px); font-weight: 700; text-wrap: balance; }
+.info p { margin: 0; font-size: clamp(19px, 2.5vw, 25px); line-height: 1.7; color: #DCE5FA; max-width: 62ch; min-height: 5.2em; }
+
+.seg { display: inline-flex; gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); justify-self: start; }
+.seg button { font: 600 17px var(--font); color: var(--ink); background: transparent; border: 0; padding: 10px 18px; border-radius: 10px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #fff; color: #0A1226; }
+
+.controls { direction: ltr; display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.track { position: relative; flex: 1 1 320px; min-width: 0; padding-top: 9px; }
+input[type=range] {
+  --k: 0;
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 12px; margin: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(to right, var(--red) 0, var(--red) calc(15px + (100% - 30px) * var(--k)), rgba(255,255,255,.18) calc(15px + (100% - 30px) * var(--k)), rgba(255,255,255,.18) 100%);
+}
+input[type=range]::-webkit-slider-runnable-track { height: 12px; background: transparent; }
+input[type=range]::-moz-range-track { height: 12px; background: transparent; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -9px; border-radius: 50%; background: #fff; border: 7px solid var(--blue); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 7px solid var(--blue); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+input[type=range]:focus-visible { outline: 3px solid var(--soft); outline-offset: 8px; }
+.ticks { position: relative; height: 54px; margin-top: 12px; }
+.tick { position: absolute; top: 0; left: calc(15px + (100% - 30px) * var(--i) / 6); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 4px; color: var(--muted); font: 400 14px var(--font); cursor: pointer; white-space: nowrap; }
+.tick::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.25); }
+.tick.passed::before { background: var(--red); }
+.tick[aria-current="true"] { color: #fff; font-weight: 700; }
+.tick:focus-visible, .round:focus-visible, .pill:focus-visible, .seg button:focus-visible { outline: 3px solid var(--soft); outline-offset: 2px; }
+.round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; }
+.round:disabled { opacity: .35; cursor: default; }
+.pill { height: 46px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--red); color: #fff; font: 600 17px var(--font); cursor: pointer; }
+@media (max-width: 600px) {
+  .track { order: -1; flex-basis: 100%; }
+  .controls { justify-content: center; align-items: center; }
+  .tick { font-size: 12px; padding: 2px 1px; }
+}
+
+/* SVG parts */
+svg text { font-family: var(--font); }
+.lbl { font-size: 17px; font-weight: 600; text-anchor: middle; }
+.lbl.start { text-anchor: start; } .lbl.end { text-anchor: end; }
+.lbl.big { font-size: 22px; font-weight: 700; }
+.soft { fill: var(--soft); } .redf { fill: var(--red); } .white { fill: #fff; }
+.b { stroke: none; }
+.top-b { fill: #F4F7FF; } .bot-b { fill: #B8C7E8; }
+.bl { font: 600 10.5px var(--mono); text-anchor: middle; fill: #0A1226; }
+.rung { stroke: rgba(255,255,255,.32); stroke-width: 2; }
+.pair { stroke: var(--red); stroke-width: 2.5; opacity: 0; }
+.gc { fill: var(--red); }
+.gl { font: 600 10.5px var(--mono); text-anchor: middle; fill: #fff; }
+.blob { stroke: #4D8DFF; stroke-width: 3; }
+.brace { fill: none; stroke: var(--soft); stroke-width: 2.5; stroke-dasharray: 7 6; }
+.pam { fill: rgba(255,255,255,.14); stroke: #fff; stroke-width: 2.5; }
+.cut { fill: none; stroke: var(--red); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 7px rgba(255,75,92,.9)); }
+.donor-link { stroke: var(--soft); stroke-width: 2; stroke-dasharray: 4 4; }
+.donor-line { stroke: var(--soft); stroke-width: 2; opacity: .5; }
+.dc { fill: #C9D6F0; } .dc.new { fill: var(--soft); }
+.dl { font: 600 10.5px var(--mono); text-anchor: middle; fill: #0A1226; }
+.col.new .b { fill: var(--soft); transform-box: fill-box; transform-origin: center; animation: pop .6s ease; }
+@keyframes pop { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+.ready .cx { transition: transform .9s cubic-bezier(.5, 0, .2, 1), opacity .6s ease; }
+.ready .col { transition: transform .8s ease, opacity .7s ease; }
+.ready .top { transition: transform .8s ease; }
+.ready .rung, .ready .pair { transition: opacity .5s ease; }
+.ready .fade { transition: opacity .6s ease, transform .8s ease; }
+.textswap { transition: opacity .25s ease; }
+.textswap.out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ready .cx, .ready .col, .ready .top, .ready .rung, .ready .pair, .ready .fade, .textswap { transition-duration: .01s; }
+  .col.new .b { animation: none; }
+}
+</style>
+
+<div class="app" id="app" lang="ar" dir="rtl">
+  <header>
+    <h1>كريسبر كاس9</h1>
+    <div class="legend" aria-label="دليل الألوان">
+      <span class="chip"><span class="dot w"></span>DNA</span>
+      <span class="chip"><span class="dot r"></span>جايد RNA</span>
+      <span class="chip"><span class="dot b"></span>كاس9</span>
+    </div>
+  </header>
+
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 800 420" direction="ltr" role="img" aria-label="رسم متحرك لخطوات عمل كريسبر كاس9 على الـDNA"></svg>
+  </div>
+
+  <section class="info" aria-live="polite">
+    <div class="kicker" id="kicker"></div>
+    <h2 id="title" class="textswap"></h2>
+    <p id="text" class="textswap"></p>
+    <div class="seg" id="repair" role="group" aria-label="نوع الإصلاح" hidden>
+      <button type="button" data-mode="nhej" aria-pressed="true">NHEJ: تعطيل الجين</button>
+      <button type="button" data-mode="hdr" aria-pressed="false">HDR: تعديل دقيق</button>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button type="button" class="round" id="prev" aria-label="الخطوة السابقة">&#8249;</button>
+    <div class="track">
+      <input type="range" id="slider" min="0" max="6" step="1" value="0" aria-label="خطوات كريسبر كاس9">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <button type="button" class="round" id="next" aria-label="الخطوة التالية">&#8250;</button>
+    <button type="button" class="pill" id="play">تشغيل تلقائي</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) { e.setAttribute(k, attrs[k]); }
+    if (parent) { parent.appendChild(e); }
+    return e;
+  }
+
+  var SEQ = 'ATGCCTAGGATC' + 'GACCTTACGTAAATGGGCTT' + 'TGG' + 'CATAG';
+  var COMP = { A: 'T', T: 'A', G: 'C', C: 'G' };
+  var N = SEQ.length, X0 = 49, DX = 18, YT = 262, YB = 314, YG = 288, R = 7.5;
+  var T0 = 12, T1 = 31, CUT = 28;
+  var NEWTOP = { 28: 'T', 29: 'A', 30: 'C' };
+  function cx(i) { return X0 + i * DX; }
+
+  var svg = document.getElementById('scene');
+  var defs = mk('defs', {}, svg);
+  var lg = mk('linearGradient', { id: 'blobFill', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+  mk('stop', { offset: '0', 'stop-color': '#4D8DFF', 'stop-opacity': '.38' }, lg);
+  mk('stop', { offset: '1', 'stop-color': '#3D86FF', 'stop-opacity': '.14' }, lg);
+
+  /* Cas9 body (behind the DNA) */
+  var blobG = mk('g', { class: 'cx' }, svg);
+  mk('rect', { x: 225, y: 178, width: 462, height: 220, rx: 64, class: 'blob', fill: 'url(#blobFill)' }, blobG);
+  var cas = mk('text', { x: 455, y: 208, class: 'lbl big soft' }, blobG);
+  cas.textContent = 'كاس9 (المقص)';
+
+  /* DNA */
+  var dnaG = mk('g', {}, svg);
+  var brace = mk('rect', { x: 252, y: 240, width: 363, height: 96, rx: 10, class: 'brace fade' }, dnaG);
+  var pamBox = mk('rect', { x: 618, y: 240, width: 52, height: 96, rx: 10, class: 'pam fade' }, dnaG);
+  var cols = [];
+  for (var i = 0; i < N; i++) {
+    var g = mk('g', { class: 'col' }, dnaG);
+    var rung = mk('line', { x1: cx(i), x2: cx(i), y1: YT + R, y2: YB - R, class: 'rung' }, g);
+    var pair = null;
+    if (i >= T0 && i <= T1) { pair = mk('line', { x1: cx(i), x2: cx(i), y1: YG + R, y2: YB - R, class: 'pair' }, g); }
+    var top = mk('g', { class: 'top' }, g);
+    mk('circle', { cx: cx(i), cy: YT, r: R, class: 'b top-b' }, top);
+    var tt = mk('text', { x: cx(i), y: YT + 3.8, class: 'bl' }, top);
+    tt.textContent = SEQ[i];
+    var bot = mk('g', { class: 'bot' }, g);
+    mk('circle', { cx: cx(i), cy: YB, r: R, class: 'b bot-b' }, bot);
+    var bt = mk('text', { x: cx(i), y: YB + 3.8, class: 'bl' }, bot);
+    bt.textContent = COMP[SEQ[i]];
+    cols.push({ g: g, rung: rung, pair: pair, top: top, tt: tt, bt: bt });
+  }
+  var dnaLabel = mk('text', { x: 760, y: 242, class: 'lbl end white' }, dnaG);
+  dnaLabel.textContent = 'DNA';
+  var tgtLabel = mk('text', { x: 433, y: 230, class: 'lbl soft fade' }, dnaG);
+  tgtLabel.textContent = 'الموقع المستهدف · 20 حرف';
+  var pamLabel = mk('text', { x: 644, y: 360, class: 'lbl big white fade' }, dnaG);
+  pamLabel.textContent = 'PAM · TGG';
+
+  /* Guide RNA (on top of DNA) */
+  var guideG = mk('g', { class: 'cx' }, svg);
+  for (var k = 0; k <= T1 - T0; k++) {
+    var gi = T0 + k;
+    mk('circle', { cx: cx(gi), cy: YG, r: R, class: 'gc' }, guideG);
+    var gt = mk('text', { x: cx(gi), y: YG + 3.8, class: 'gl' }, guideG);
+    gt.textContent = SEQ[gi] === 'T' ? 'U' : SEQ[gi];
+  }
+  var gLabel = mk('text', { x: 256, y: 262, class: 'lbl start redf' }, guideG);
+  gLabel.textContent = 'جايد RNA (20 حرف)';
+
+  /* Donor template (HDR) */
+  var donorG = mk('g', { class: 'fade' }, svg);
+  mk('line', { x1: cx(26), x2: cx(32), y1: 200, y2: 200, class: 'donor-line' }, donorG);
+  var donorSeq = { 26: 'G', 27: 'G', 28: 'T', 29: 'A', 30: 'C', 31: 'T', 32: 'T' };
+  for (var d in donorSeq) {
+    var di = +d, isNew = !!NEWTOP[di];
+    mk('circle', { cx: cx(di), cy: 200, r: R, class: 'dc' + (isNew ? ' new' : '') }, donorG);
+    var dt = mk('text', { x: cx(di), y: 203.8, class: 'dl' }, donorG);
+    dt.textContent = donorSeq[d];
+    if (isNew) { mk('line', { x1: cx(di), x2: cx(di), y1: 211, y2: 248, class: 'donor-link' }, donorG); }
+  }
+  var donorLabel = mk('text', { x: cx(29), y: 172, class: 'lbl soft' }, donorG);
+  donorLabel.textContent = 'قالب الإصلاح (دونر)';
+
+  /* Cut marker */
+  var cutG = mk('g', { class: 'fade' }, svg);
+  var cutX = cx(CUT) + 9;
+  mk('polyline', { points: [cutX + ',204', (cutX - 7) + ',230', (cutX + 7) + ',250', (cutX - 7) + ',270', (cutX + 7) + ',290', (cutX - 7) + ',310', (cutX + 7) + ',330', cutX + ',352'].join(' '), class: 'cut' }, cutG);
+  var cutLabel = mk('text', { x: cutX, y: 194, class: 'lbl big redf' }, cutG);
+  cutLabel.textContent = 'قص!';
+
+  /* NHEJ marker */
+  var nhejG = mk('g', { class: 'fade' }, svg);
+  var joinX = (cx(27) + cx(30) - 36) / 2;
+  mk('line', { x1: joinX, x2: joinX, y1: 206, y2: 242, stroke: '#FF4B5C', 'stroke-width': 3, 'stroke-linecap': 'round' }, nhejG);
+  mk('polygon', { points: (joinX - 8) + ',238 ' + (joinX + 8) + ',238 ' + joinX + ',250', fill: '#FF4B5C' }, nhejG);
+  var nhejLabel = mk('text', { x: joinX, y: 192, class: 'lbl redf' }, nhejG);
+  nhejLabel.textContent = 'حرفين اتحذفوا';
+
+  /* Steps */
+  var STEPS = [
+    { tick: 'DNA', title: 'ده الـDNA', text: 'جواه الجين اللي عايزين نعدّله. المربع المنقّط هو الموقع المستهدف: 20 حرف بس من ملايين الحروف.' },
+    { tick: 'جايد', title: 'الجايد RNA: الدليل', text: 'كود قصير (20 حرف) بيطابق الموقع المستهدف بالظبط. هو اللي بيقول للمقص: اقطع هنا.' },
+    { tick: 'كاس9', title: 'كاس9: المقص', text: 'بروتين بيمسك الجايد RNA. الاتنين مع بعض بيكوّنوا مقص موجّه.' },
+    { tick: 'PAM', title: 'بيدوّر على علامة PAM', text: 'المقص بيمشي على الـDNA وبيدوّر على علامة قصيرة اسمها PAM (هنا TGG). من غيرها مش هيفتح الـDNA ولا هيقص.' },
+    { tick: 'فتح', title: 'فتح الـDNA والمطابقة', text: 'لما يلاقي الـPAM، بيفتح الشريطين عند الموقع، والجايد يتطابق مع الشريط حرف بحرف.' },
+    { tick: 'قص', title: 'القص!', text: 'لو المطابقة سليمة، كاس9 بيقطع الشريطين قبل الـPAM بـ3 حروف تقريبًا.' },
+    { tick: 'إصلاح', title: 'الخلية بتصلّح القطع', text: '' }
+  ];
+  var REPAIR_TEXT = {
+    nhej: 'إصلاح سريع وعشوائي (NHEJ): بيتحذف شوية حروف، فالجين بيتعطّل.',
+    hdr: 'إصلاح دقيق (HDR): لو وفّرنا قالب (دونر)، الخلية بتنسخ منه التعديل المطلوب مكان القطع.'
+  };
+  var POS = [[-200, -160], [-200, -160], [-200, -160], [0, -70], [0, 0], [0, 0], [0, -170]];
+
+  var stage = 0, mode = 'nhej', timer = null;
+  var slider = document.getElementById('slider');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var playBtn = document.getElementById('play');
+  var ticksEl = document.getElementById('ticks');
+  var kicker = document.getElementById('kicker');
+  var titleEl = document.getElementById('title');
+  var textEl = document.getElementById('text');
+  var repairEl = document.getElementById('repair');
+  var app = document.getElementById('app');
+
+  var tickBtns = STEPS.map(function (s, idx) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tick';
+    b.style.setProperty('--i', idx);
+    b.textContent = s.tick;
+    b.addEventListener('click', function () { stopPlay(); setStage(idx); });
+    ticksEl.appendChild(b);
+    return b;
+  });
+
+  function show(el, on) { el.style.opacity = on ? 1 : 0; }
+
+  function renderScene() {
+    var s = stage;
+    var tf = 'translate(' + POS[s][0] + 'px,' + POS[s][1] + 'px)';
+    blobG.style.transform = tf;
+    guideG.style.transform = tf;
+    show(blobG, s >= 2 && s <= 5);
+    show(guideG, s >= 1 && s <= 5);
+    show(brace, s <= 3);
+    show(tgtLabel, s <= 1);
+    show(pamBox, s >= 3 && s <= 5);
+    show(pamLabel, s >= 3 && s <= 5);
+    show(cutG, s === 5);
+    show(nhejG, s === 6 && mode === 'nhej');
+    show(donorG, s === 6 && mode === 'hdr');
+    donorG.style.transform = 'translateY(' + (s === 6 && mode === 'hdr' ? 0 : -22) + 'px)';
+
+    var unzip = (s === 4 || s === 5);
+    for (var i = 0; i < N; i++) {
+      var c = cols[i], x = 0, y = 0, op = 1;
+      if (s === 5) { x = i <= CUT ? -6 : 6; }
+      if (s === 6 && mode === 'nhej') {
+        if (i === 28 || i === 29) { op = 0; y = -50; }
+        else if (i >= 30) { x = -36; }
+      }
+      c.g.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      c.g.style.opacity = op;
+      var inT = i >= T0 && i <= T1;
+      c.top.style.transform = 'translateY(' + (unzip && inT ? -34 : 0) + 'px)';
+      c.rung.style.opacity = (unzip && inT) ? 0 : 1;
+      if (c.pair) { c.pair.style.opacity = unzip ? 1 : 0; }
+      var isNew = (s === 6 && mode === 'hdr' && NEWTOP[i] !== undefined);
+      var hadNew = c.g.classList.contains('new');
+      if (isNew && !hadNew) {
+        c.g.classList.add('new');
+        c.tt.textContent = NEWTOP[i];
+        c.bt.textContent = COMP[NEWTOP[i]];
+      } else if (!isNew && hadNew) {
+        c.g.classList.remove('new');
+        c.tt.textContent = SEQ[i];
+        c.bt.textContent = COMP[SEQ[i]];
+      }
+    }
+  }
+
+  function renderText() {
+    var s = stage;
+    kicker.textContent = 'الخطوة ' + (s + 1) + ' من ' + STEPS.length;
+    var t = STEPS[s].title;
+    var p = s === 6 ? REPAIR_TEXT[mode] : STEPS[s].text;
+    if (titleEl.textContent === t && textEl.textContent === p) { return; }
+    titleEl.classList.add('out'); textEl.classList.add('out');
+    setTimeout(function () {
+      titleEl.textContent = STEPS[stage].title;
+      textEl.textContent = stage === 6 ? REPAIR_TEXT[mode] : STEPS[stage].text;
+      titleEl.classList.remove('out'); textEl.classList.remove('out');
+    }, 180);
+  }
+
+  function renderControls() {
+    slider.value = stage;
+    slider.style.setProperty('--k', stage / 6);
+    prevBtn.disabled = stage === 0;
+    nextBtn.disabled = stage === 6;
+    repairEl.hidden = stage !== 6;
+    tickBtns.forEach(function (b, idx) {
+      b.classList.toggle('passed', idx <= stage);
+      if (idx === stage) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); }
+    });
+    var bs = repairEl.querySelectorAll('button');
+    for (var j = 0; j < bs.length; j++) {
+      bs[j].setAttribute('aria-pressed', bs[j].getAttribute('data-mode') === mode ? 'true' : 'false');
+    }
+  }
+
+  function setStage(n) {
+    stage = Math.max(0, Math.min(6, n));
+    renderScene(); renderText(); renderControls();
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    playBtn.textContent = 'تشغيل تلقائي';
+  }
+  function startPlay() {
+    if (stage >= 6) { setStage(0); }
+    playBtn.textContent = 'إيقاف';
+    timer = setInterval(function () {
+      if (stage >= 6) { stopPlay(); return; }
+      setStage(stage + 1);
+    }, 3200);
+  }
+
+  slider.addEventListener('input', function () { stopPlay(); setStage(+slider.value); });
+  prevBtn.addEventListener('click', function () { stopPlay(); setStage(stage - 1); });
+  nextBtn.addEventListener('click', function () { stopPlay(); setStage(stage + 1); });
+  playBtn.addEventListener('click', function () { if (timer) { stopPlay(); } else { startPlay(); } });
+  repairEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) { return; }
+    mode = b.getAttribute('data-mode');
+    renderScene(); renderText(); renderControls();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target === slider) { return; }
+    if (e.key === 'ArrowRight') { stopPlay(); setStage(stage + 1); }
+    if (e.key === 'ArrowLeft') { stopPlay(); setStage(stage - 1); }
+  });
+
+  /* first frame without transitions, then enable them */
+  titleEl.textContent = STEPS[0].title;
+  textEl.textContent = STEPS[0].text;
+  renderScene(); renderControls(); kicker.textContent = 'الخطوة 1 من ' + STEPS.length;
+  requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.add('ready'); }); });
+})();
+</script>
+
+</body></html>
